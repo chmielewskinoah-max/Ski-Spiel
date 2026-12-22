@@ -7,7 +7,7 @@ button { font: inherit; color: inherit; border: 0; background: none; touch-actio
 .glas { background: rgba(16, 32, 62, .42); border: 1px solid rgba(255, 255, 255, .2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 #hud { pointer-events: none; } #hud button { pointer-events: auto; }
 #werte { position: fixed; left: var(--l); top: var(--o); padding: 6px 14px 8px; border-radius: 14px; font-variant-numeric: tabular-nums; }
-.gross b { font-size: 34px; line-height: 1; font-weight: 700; display: inline-block; min-width: 1.75em; text-align: right; } .gross span { font-size: 13px; opacity: .8; margin-left: 5px; }
+.gross b { font-size: 34px; line-height: 1; font-weight: 700; display: inline-block; min-width: 1.2em; text-align: left; } .gross span { font-size: 13px; opacity: .8; margin-left: 5px; }
 .klein { display: flex; gap: 14px; font-size: 13px; color: #dbe5f5; } .klein b { color: #fff; }
 #fps { position: fixed; top: var(--o); right: calc(var(--r) + 58px); padding: 3px 10px; border-radius: 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .rund { position: fixed; top: var(--o); right: var(--r); width: 46px; height: 46px; border-radius: 50%; display: flex; gap: 5px; align-items: center; justify-content: center; } .rund i { width: 4px; height: 16px; border-radius: 2px; background: #fff; }
@@ -19,17 +19,17 @@ button { font: inherit; color: inherit; border: 0; background: none; touch-actio
 #joy::before { content: ""; position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); background: rgba(16, 32, 62, .22); }
 #joy i { position: absolute; left: -27px; top: -27px; width: 54px; height: 54px; border-radius: 50%; background: rgba(255, 255, 255, .72); }
 #menue { position: fixed; inset: 0; display: flex; align-items: center; padding: var(--o) var(--r) var(--u) var(--l); background: linear-gradient(90deg, rgba(12, 26, 54, .78), rgba(12, 26, 54, .35) 55%, rgba(12, 26, 54, 0)); }
-.tafel { width: min(470px, 100%); max-height: 100%; overflow-y: auto; padding: 4px 6px; touch-action: pan-y; scrollbar-width: none; }
-h1 { font-size: clamp(30px, 9vh, 46px); line-height: 1.05; font-weight: 750; letter-spacing: -.02em; } #unter { color: #cfdcf2; margin-bottom: 14px; }
-h2 { font-size: 14px; font-weight: 600; color: #cfdcf2; margin: 14px 0 7px; }
+.tafel { width: min(660px, 100%); max-height: 100%; overflow-y: auto; padding: 4px 6px; touch-action: pan-y; scrollbar-width: none; }
+h1 { font-size: clamp(28px, 8vh, 46px); line-height: 1.05; font-weight: 750; letter-spacing: -.02em; }
+h2 { font-size: 14px; font-weight: 600; color: #cfdcf2; margin: 10px 0 6px; }
 .reihe { display: flex; flex-wrap: wrap; gap: 8px; }
-.reihe button { padding: 0 16px; min-height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .15); font-weight: 600; } .reihe button:active { background: rgba(255, 255, 255, .32); }
+.reihe button { padding: 0 16px; min-height: 44px; border-radius: 12px; background: rgba(18, 40, 82, .72); border: 1px solid rgba(255, 255, 255, .28); font-weight: 600; } .reihe button:active { background: rgba(255, 255, 255, .32); }
 #starts button:first-child, .haupt { background: #f4f7fc !important; color: #14264a; } .haupt { width: 100%; min-height: 48px; border-radius: 12px; font-weight: 700; }
-.unten { margin-top: 16px; } .reihe .schalter { font-weight: 500; font-size: 14px; background: rgba(255, 255, 255, .08); } .reihe .schalter[aria-pressed=true] { background: rgba(120, 176, 255, .42); }
+.unten { margin-top: 16px; } .reihe .schalter { font-weight: 500; font-size: 14px; } .reihe .schalter[aria-pressed=true] { background: #2f69bd; }
 button:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
 #legende { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; margin-top: 8px; } #legende span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; background: var(--f); border: 1px solid rgba(255, 255, 255, .5); }
 details { margin-top: 12px; font-size: 14px; color: #dbe5f5; } summary { cursor: pointer; padding: 8px 0; } details p { margin-bottom: 8px; }
-footer { margin-top: 12px; font-size: 12px; color: #b9c8e2; display: flex; gap: 14px; }
+.info { font-size: 13px; color: #cfdcf2; display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 8px; }
 .balken { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .2); overflow: hidden; margin: 10px 0; } .balken i { display: block; height: 100%; width: 0; background: #fff; transition: width .2s; }
 #hoch { position: fixed; inset: 0; background: #16294a; display: none; align-items: center; justify-content: center; text-align: center; } #hoch i { display: block; width: 84px; height: 46px; margin: 0 auto 18px; border: 3px solid #fff; border-radius: 9px; }
 @media (orientation: portrait) and (pointer: coarse) { #hoch { display: flex; } }

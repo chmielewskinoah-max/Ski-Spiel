@@ -9,5 +9,5 @@ export const FLUEGE = [
   { name: 'Übersicht', x: -1250, y: 2620, z: 2250, blick: 27, neig: -17 },
   { name: 'Sonntal', x: -120, y: 1475, z: 1330, blick: 10, neig: 10 },
   { name: 'Klamm', x: 1130, y: 1580, z: -800, blick: 285, neig: 8 },
-  { name: 'Blick zum Firnstock', x: 150, y: 2125, z: -330, blick: 0, neig: 3 },
+  { name: 'Blick zum Firnstock', x: 150, y: 2165, z: -330, blick: 0, neig: 3 },
 ];

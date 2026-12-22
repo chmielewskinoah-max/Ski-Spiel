@@ -52,7 +52,7 @@ export class Skifahrer {
       const halt = 1 - Math.exp(-dt * (a > -0.5 ? 5.5 : 2)), weg = q * halt; q -= weg;
       if (a > 1) a = Math.sqrt(a * a + Math.max(0, weg * (2 * q + weg)) * 0.82);
       const s = Math.sign(a);
-      let br = (0.32 + (1 - schnee.glaette) * 2 + schnee.tiefe * 6) + a * a * 0.0044 + this.brems * 7.5 + Math.abs(this.lage) * a * a * 0.0016;
+      let br = (0.32 + (1 - schnee.glaette) * 2 + schnee.tiefe * 6) + a * a * 0.0044 + this.brems * 10.5 + Math.abs(this.lage) * a * a * 0.0016;
       a = Math.abs(a) < br * dt ? 0 : a - s * br * dt;
       // im Flachen mit den Stöcken anschieben
       if (e.y > 0.2 && a < 4.5 && !e.brems) a += e.y * 3.2 * dt * (1 - a / 4.6);

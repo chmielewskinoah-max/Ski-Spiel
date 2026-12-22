@@ -30,7 +30,7 @@ export class Figur {
     const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'), v = q.createRadialGradient(32, 32, 2, 32, 32, 31);
     v.addColorStop(0, 'rgba(20,38,84,.62)'); v.addColorStop(0.45, 'rgba(20,38,84,.4)'); v.addColorStop(1, 'rgba(20,38,84,0)'); q.fillStyle = v; q.fillRect(0, 0, 64, 64);
     const geo = new THREE.PlaneGeometry(1, 1, 6, 10); geo.rotateX(-Math.PI / 2);
-    this.schatten = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false }));
+    this.schatten = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false, side: THREE.DoubleSide }));
     this.schatten.frustumCulled = false; szene.add(this.schatten); this.basis = Float32Array.from(geo.attributes.position.array);
     this.L = L; this.S = S;
   }
@@ -47,8 +47,8 @@ export class Figur {
     this.koerper.rotation.z = f.lage * 0.42; this.koerper.rotation.x = f.brems * -0.16;
     this.koerper.position.y = -0.1 * Math.abs(f.lage) - 0.05 * f.brems;
     this.ski.forEach((b, i) => { const q = i ? 1 : -1; b.rotation.z = f.lage * 0.5; b.rotation.y = -q * f.brems * 0.3; });
-    const p = this.schatten.geometry.attributes.position, b = this.basis, w = 1.75 * this.L.y / Math.hypot(this.L.x, this.L.z), lang = Math.min(4, 1.75 / (this.L.y / Math.hypot(this.L.x, this.L.z)));
-    void w; const hl = Math.hypot(this.L.x, this.L.z), rx = -this.L.x / hl, rz = -this.L.z / hl;
+    const p = this.schatten.geometry.attributes.position, b = this.basis, lang = Math.min(4, 1.75 / (this.L.y / Math.hypot(this.L.x, this.L.z)));
+    const hl = Math.hypot(this.L.x, this.L.z), rx = -this.L.x / hl, rz = -this.L.z / hl;
     for (let i = 0; i < p.count; i++) {
       const u = b[i * 3] * 1.15, t = (b[i * 3 + 2] + 0.5) * (lang + 0.9) - 0.6, x = s.x + rx * t - rz * u, z = s.z + rz * t + rx * u;
       p.setXYZ(i, x, gelaende.boden(x, z) + 0.05, z);

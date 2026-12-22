@@ -76,10 +76,11 @@ void main() {
   float nah = exp(-dist / 90.0), mittel = exp(-dist / 700.0);
   // feine Unebenheiten im Schnee
   vec2 e = vec2(1.0 / 256.0, 0.0);
-  vec2 q = vec2(vP.x * 0.94 + vP.z * 0.34, (vP.z * 0.94 - vP.x * 0.34) * 1.9) / 7.0;
+  vec2 q = vec2(vP.x * 0.94 + vP.z * 0.34, (vP.z * 0.94 - vP.x * 0.34) * 2.6) / 13.0;
   float h0 = texture2D(uRausch, q).g;
   vec2 b = vec2(texture2D(uRausch, q + e.xy * 3.0).g - h0, texture2D(uRausch, q + e.yx * 3.0).g - h0);
-  vec3 Ns = normalize(N + vec3(-b.x, 0.0, -b.y) * 0.9 * nah + vec3(r2.r - 0.5, 0.0, r2.b - 0.5) * 0.16 * mittel);
+  vec2 k1 = texture2D(uRausch, vP.xz / 2.3).ga - 0.5;
+  vec3 Ns = normalize(N + vec3(k1.x, 0.0, k1.x * 0.6 + k1.y * 0.25) * 0.16 * exp(-dist / 14.0) + vec3(-b.x, 0.0, -b.y) * 0.55 * nah + vec3(r2.r - 0.5, 0.0, r2.b - 0.5) * 0.16 * mittel);
   vec3 Nf = normalize(N + (vec3(fw.r, fg.b, fg.r) - 0.5) * 1.1 + (vec3(ff.r, ff.b, ff.g) - 0.5) * 0.9 * exp(-dist / 400.0));
   vec4 li = texture2D(uLicht, (vP.xz - uWelt.xy) * uWelt.zw);
   vec2 rand = abs((vP.xz - uWelt.xy) * uWelt.zw - 0.5);
@@ -98,6 +99,7 @@ void main() {
   c += uSonne * sonne * (smoothstep(0.86, 0.95, korn) * nah * 0.9 * pow(max(dot(Ns, Hh), 0.0), 6.0) + pow(max(dot(Ns, Hh), 0.0), 40.0) * 0.05);
   if (fels > 0.001) {
     vec3 stein = mix(vec3(0.07, 0.068, 0.072), vec3(0.24, 0.215, 0.19), smoothstep(0.3, 0.68, fg.r * 0.4 + fw.r * 0.3 + fk.g * 0.3));
+    stein *= 0.72 + 0.56 * smoothstep(0.0, 0.16, abs(ff.g - 0.5)) * (0.4 + 0.6 * exp(-dist / 350.0)) + 0.16 * (1.0 - exp(-dist / 350.0));
     // Schnee bleibt auf Absätzen und in Ritzen liegen
     stein = mix(stein, vec3(0.86, 0.89, 0.93), smoothstep(0.56, 0.66, fw.r * 0.4 + fg.g * 0.3 + ff.r * 0.3 + (N.y - 0.62) * 0.9) * 0.85);
     float lf = max(dot(Nf, S), 0.0);

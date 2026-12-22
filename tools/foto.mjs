@@ -7,7 +7,7 @@ export const BLICKE = {
   klamm: [1130, 1590, -790, 100, 1750, -900], klamm2: [-700, 1800, -1050, 400, 1650, -900], hochkarS: [110, 2085, -425, 300, 1650, 1200], hochkarN: [110, 2085, -425, 100, 2150, -2400], hochkarW: [110, 2085, -425, -1050, 1960, -520],
   rosskopf: [-1030, 1985, -510, 100, 1950, -300], sonnkogel: [1050, 1975, 60, 100, 1950, -400], seite: [1700, 2300, 900, 0, 1800, -200], ost: [-2300, 2500, 300, 0, 1750, -200], mulde: [560, 1880, 120, 100, 2020, -450] };
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const p = await b.newPage({ viewport: { width: 960, height: 480 } });
+const p = await b.newPage({ viewport: { width: 960, height: 480 }, deviceScaleFactor: +process.env.SKALA || 1 });
 p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text())) console.log(m.type(), m.text().slice(0, 900)); }); p.on('pageerror', (e) => console.log('FEHLER', e.message));
 await p.addInitScript(() => { window.__foto = (a) => { const v = window.__blick; if (!v) return; a.kamera.position.set(v[0], v[1], v[2]); a.kamera.up.set(0, 1, 0); a.kamera.lookAt(v[3], v[4], v[5]); }; });
 await p.goto(process.env.URL || 'http://localhost:8000/'); await p.waitForFunction('window.__bereit', null, { timeout: 60000, polling: 100 });

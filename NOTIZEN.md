@@ -22,3 +22,12 @@
 - Gemütliche Waldabschnitte: schmale Piste zwischen hohen, dichten Bäumen. Vorgesehen vor allem auf Klammwald (4) und im unteren Gratweg (2).
 - Ein sehr hoher Berg, zu dem eine einzelne große Pendelbahn führt: frei gespannt über ein Tal, ohne Stützen dazwischen.
   Vorschlag (noch nicht entschieden): vom Hochkar nach Norden über die Klamm.
+  Entschieden: Der **Firnstock** steht als Kulisse im Norden und wird später befahrbar.
+
+## 3D-Berg (Schritt 3)
+- Rund um die Kamera 1-m-Felder, nach außen immer gröber. Übergänge werden fließend überblendet. `Gelaende.boden()` rechnet mit denselben Dreiecken wie das Bild.
+- Bergschatten werden beim Start einmal berechnet (`js/motor/licht.js`). Sonnenstand dort änderbar.
+- `js/data/ausbau.js` schaltet die Pisten im Gelände ein (`pisten: true` in Schritt 4).
+- Auflösung und Feinheit passen sich an, wenn es unter 52 Bilder/s fällt.
+- Updates: Der Service Worker lädt erst das ganze neue Paket mit Prüfsummen und schaltet dann um. Im Menü lädt die Seite sofort neu, beim Fahren erst beim nächsten Menü.
+- Das Gelände wurde nach dem Pistenplan schroffer. In Schritt 4 müssen alle Pisten neu verfeinert und gemessen werden.
