@@ -5,7 +5,8 @@
 //  4. Schneedecke glättet kleine Rinnen
 // Aufruf: node tools/berg-erzeugen.mjs [--bild datei.png]
 import fs from 'node:fs';
-import { WELT, GEBIET, KACHEL, GRATE, TAELER } from '../js/data/berg.js';
+import { WELT, GEBIET, KACHEL, GRATE, TAELER, HOERNER } from '../js/data/berg.js';
+import { PISTEN } from '../js/data/pisten.js';
 import { rauschen, fbm, sanft, zufall } from '../js/welt/rauschen.js';
 import { kurve } from '../js/welt/kurve.js';
 import { schummerung } from './bild.mjs';
@@ -167,7 +168,7 @@ function erosion(g, runden, K, halten, mWinkel, radius, kriech) {
       const k = ord[q], i = k % n; if (i === 0 || i === n - 1 || k < n || k >= N - n) continue;
       for (let w = 0; w < 8; w++) {
         const kk = k + D[w], x = kk % n, zc = (kk / n) | 0;
-        const mx = mWinkel * (1 + 0.25 * RAU[Math.min(n8 - 1, Math.round(zc * m / Z)) * n8 + Math.min(n8 - 1, Math.round(x * m / Z))]);
+        const mx = mWinkel * SCHROFF[zc * m / Z * n8 + x * m / Z] * (1 + 0.25 * RAU[Math.min(n8 - 1, Math.round(zc * m / Z)) * n8 + Math.min(n8 - 1, Math.round(x * m / Z))]);
         const u = h[k] - h[kk] - mx * DL[w] * m;
         if (u > 0) { h[k] -= u * 0.2; h[kk] += u * 0.2; }
       }
@@ -180,6 +181,10 @@ function erosion(g, runden, K, halten, mWinkel, radius, kriech) {
 
 const RAU = new Float32Array(n8 * n8);
 for (let j = 0, k = 0; j < n8; j++) for (let i = 0; i < n8; i++, k++) RAU[k] = fbm(i / 60 + 3, j / 60 - 8, 3);
+
+// draußen und an der Nordwand der Klamm hält der Fels viel steiler als im Skigebiet
+const SCHROFF = new Float32Array(n8 * n8);
+for (let j = 0, k = 0; j < n8; j++) for (let i = 0; i < n8; i++, k++) { const x = WELT.x0 + i * Z, z = WELT.z0 + j * Z; SCHROFF[k] = 1 + 0.75 * Math.max(sanft(-1200, -1450, z), sanft(1500, 1900, z), sanft(1500, 1800, Math.abs(x))); }
 
 let g = f.aufloesen(16);
 const glatt = weich(g.d, g.n, 12);
@@ -200,10 +205,36 @@ log('Erosion grob');
 g = g.aufloesen(8);
 for (let j = 0, k = 0; j < g.n; j++) for (let i = 0; i < g.n; i++, k++) {
   const x = WELT.x0 + i * 8, z = WELT.z0 + j * 8;
-  g.d[k] += fbm(x / 90 + 1, z / 90 + 6, 3) * 5 * (1 - 0.95 * talboden[k]) * sanft(1410, 1600, g.d[k]);
+  g.d[k] += (fbm(x / 90 + 1, z / 90 + 6, 3) * 6 + (0.3 - Math.abs(rauschen(x / 150 + 8, z / 125 - 2))) * 13) * (1 - 0.95 * talboden[k]) * sanft(1410, 1600, g.d[k]);
 }
 erosion(g, 8, 0.01, 0.4, 1.1, 60, 0.12);
 log('Erosion fein');
+
+// ---------------------------------------------------------------- Felshörner und Felsbänder
+const PL = PISTEN.flatMap((p) => kurve(p.pts, 16).map((q) => [q[0], q[1], q[2] / 2]));
+{
+  const n = g.n, h = g.d, w = weich(h, n, 3);
+  for (let k = 0; k < n * n; k++) {
+    const i = k % n, j = (k / n) | 0; if (i < 2 || j < 2 || i > n - 3 || j > n - 3) continue;
+    const x = WELT.x0 + i * Z, z = WELT.z0 + j * Z;
+    const s = Math.hypot(w[k + 1] - w[k - 1], w[k + n] - w[k - n]) / (2 * Z);
+    // Felsbänder: Steilstufen und Absätze im Wechsel, nur wo es ohnehin steil ist und keine Piste liegt
+    let a = sanft(0.62, 0.95, s + 0.25 * fbm(x / 170 + 9, z / 170, 2)) * sanft(-0.12, 0.2, fbm(x / 420 - 3, z / 420 + 8, 2) + 0.12);
+    if (a > 0 && Math.abs(x) < 1300 && z > -1100 && z < 1100) { let d = 1e9; for (const q of PL) d = Math.min(d, Math.hypot(q[0] - x, q[1] - z) - q[2]); a *= sanft(30, 75, d); }
+    if (a > 0) {
+      const B = 46 + 14 * rauschen(x / 500, z / 500), y = (h[k] + 26 * fbm(x / 140, z / 140 + 4, 3)) / B, q = y - Math.floor(y);
+      const stufe = q < 0.45 ? q * 0.5 : q < 0.75 ? 0.225 + (q - 0.45) * 2.05 : 0.84 + (q - 0.75) * 0.64;
+      h[k] += (stufe - q) * B * 0.8 * a;
+      // Rinnen und Pfeiler
+      h[k] += (0.35 - Math.abs(rauschen(x / 46 + 2, z / 46 - 6))) * 17 * a;
+    }
+    for (const [hx, hz, hh, r] of HOERNER) {
+      if (Math.abs(x - hx) > r * 1.8 || Math.abs(z - hz) > r * 1.8) continue;
+      const d = Math.hypot(x - hx, z - hz) / (r * (1 + 0.5 * rauschen(x / (r * 0.45) + hx, z / (r * 0.45))));
+      if (d < 1) h[k] += hh * Math.max(0, 1.005 - Math.sqrt(d * d + 0.01)) ** 1.35 * (1 + 0.35 * rauschen(x / (r * 0.22), z / (r * 0.22) + hz));
+    }
+  }
+}
 
 // ---------------------------------------------------------------- 4. Schneedecke
 {
@@ -212,29 +243,30 @@ log('Erosion fein');
   for (let k = 0; k < n * n; k++) {
     const i = k % n; if (!i || i === n - 1 || k < n || k >= n * n - n) continue;
     const s = Math.hypot(w1[k + 1] - w1[k - 1], w1[k + n] - w1[k - n]) / 16;
-    const steil = sanft(0.55, 0.95, s);
+    const steil = sanft(0.5, 0.85, s);
     // Schnee füllt Rinnen stärker, als er Kanten abträgt
     const ziel = w1[k] * steil + w3[k] * (1 - steil);
-    h[k] = ziel + (h[k] - ziel) * (h[k] > ziel ? 0.45 : 0.12);
+    h[k] = ziel + (h[k] - ziel) * (h[k] > ziel ? Math.max(steil * 0.9, 0.5) : 0.1 + steil * (Math.abs(WELT.x0 + i * Z) < 1500 ? 0.4 : 0.75));
   }
 }
 
 // ---------------------------------------------------------------- Kacheln schreiben
 // 16-Bit-Zahlen in 5-cm-Schritten ab 1000 m (reicht bis 4276 m)
 const BASIS = 1000, STUFE = 0.05;
-fs.rmSync('data/gelaende', { recursive: true, force: true });
-fs.mkdirSync('data/gelaende', { recursive: true });
 const packe = (x0, z0, laenge, m) => {
   const n = laenge / m + 1, a = new Uint16Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a[j * n + i] = Math.round((g.lies(x0 + i * m, z0 + j * m) - BASIS) / STUFE);
   return Buffer.from(a.buffer);
 };
+if (g.d.some((v) => !(v > 1000))) throw new Error('Ungültige Höhen – nichts geschrieben');
+fs.rmSync('data/gelaende', { recursive: true, force: true });
+fs.mkdirSync('data/gelaende', { recursive: true });
 let zahl = 0;
 // feine Kacheln: Spielgebiet und eine Reihe darum herum
 for (let z = GEBIET.z0 - KACHEL; z < GEBIET.z1 + KACHEL; z += KACHEL) for (let x = GEBIET.x0 - KACHEL; x < GEBIET.x1 + KACHEL; x += KACHEL) {
   fs.writeFileSync(`data/gelaende/k_${x / KACHEL}_${z / KACHEL}.bin`, packe(x, z, KACHEL, Z)); zahl++;
 }
-fs.writeFileSync('data/gelaende/kulisse.bin', packe(WELT.x0, WELT.z0, WELT.x1 - WELT.x0, 32));
+fs.writeFileSync('data/gelaende/kulisse.bin', packe(WELT.x0, WELT.z0, WELT.x1 - WELT.x0, 16));
 log(zahl + ' Kacheln geschrieben');
 
 const b = process.argv.indexOf('--bild');

@@ -1,8 +1,9 @@
 // Natürliche Höhe des Berges aus den Geländekacheln (data/gelaende), weich zwischen den Messpunkten.
 // Eine neue Kachel anbauen = neue Datei dazulegen; bestehende bleiben unverändert.
+import { fbm, rauschen, sanft, mische } from './rauschen.js';
 import { KACHEL, GEBIET, WELT } from '../data/berg.js';
 
-const M = 8, N = KACHEL / M, BASIS = 1000, STUFE = 0.05, KM = 32;
+const M = 8, N = KACHEL / M, BASIS = 1000, STUFE = 0.05, KM = 16;
 
 export class Naturhoehe {
   /** @param lade (pfad) => Promise<ArrayBuffer> */
@@ -39,7 +40,21 @@ export class Naturhoehe {
     return h * t + this.kulisse(x, z) * (1 - t);
   }
 
-  kulisse(x, z) { return spline(this.k, this.kn, this.kn, (x - WELT.x0) / KM, (z - WELT.z0) / KM); }
+  kulisse(x, z) {
+    const d = Math.max(WELT.x0 + 60 - x, x - WELT.x1 + 60, WELT.z0 + 60 - z, z - WELT.z1 + 60);
+    let h = this.kulisseRoh(x, z);
+    // schroffe Kleinformen: scharfe Rippen und Zacken in der Kulisse
+    const e = Math.max(-1536 - z, z - 1536, Math.abs(x) - 1536) - 60;
+    if (e > 0) {
+      const s = Math.hypot(this.kulisseRoh(x + 14, z) - this.kulisseRoh(x - 14, z), this.kulisseRoh(x, z + 14) - this.kulisseRoh(x, z - 14)) / 28;
+      const a = sanft(0.45, 0.95, s) * sanft(0, 240, e);
+      if (a > 0) h += a * ((0.3 - Math.abs(rauschen(x / 120 + 3, z / 105 - 6))) * 46 + (0.3 - Math.abs(rauschen(x / 47 - 9, z / 52 + 1))) * 20);
+    }
+    // ganz außen schließen ferne Berge auch die Täler
+    return d > 0 ? mische(h, 2050 + 900 * Math.abs(fbm(x / 1900 + 5, z / 1900 - 3, 4)), sanft(0, 1500, d)) : h;
+  }
+
+  kulisseRoh(x, z) { return spline(this.k, this.kn, this.kn, (x - WELT.x0) / KM, (z - WELT.z0) / KM); }
 }
 
 /** kubischer B-Spline: glatt, ohne Kanten zwischen den Messpunkten */

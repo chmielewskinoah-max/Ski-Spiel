@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Ski-Spiel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ski-Spiel">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#16294a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+<canvas id="bild"></canvas>
+<div id="flaeche"></div>
+
+<div id="hud" hidden>
+  <div id="werte" class="glas">
+    <div class="gross"><b id="tempo">0</b><span>km/h</span></div>
+    <div class="klein"><span>Höhe <b id="hoehe">0</b> m</span><span>Gefälle <b id="gefaelle">0</b> %</span></div>
+  </div>
+  <div id="fps" class="glas"></div>
+  <button id="pause" class="glas rund" aria-label="Menü"><i></i><i></i></button>
+  <div id="meldung" class="glas" hidden></div>
+  <div id="tasten-ski"><button id="brems" class="glas">Bremse</button></div>
+  <div id="tasten-flug" hidden><button id="rauf" class="glas" aria-label="Höher">▲</button><button id="runter" class="glas" aria-label="Tiefer">▼</button></div>
+</div>
+<div id="joy"><i></i></div>
+
+<div id="menue">
+  <div class="tafel">
+    <header><h1>Ski-Spiel</h1><p id="unter">Hochkar · 2079 m</p></header>
+    <div id="laden"><div class="balken"><i id="fort"></i></div><p id="ladetext">Berg wird aufgebaut …</p></div>
+    <div id="auswahl" hidden>
+      <button id="weiter" class="haupt" hidden>Weiterfahren</button>
+      <h2>Mit Ski losfahren</h2><div class="reihe" id="starts"></div>
+      <h2>Berg anschauen</h2><div class="reihe" id="fluege"></div>
+      <div class="reihe unten"><button id="steil" class="schalter" aria-pressed="false">Steilheit farbig</button><button id="fpsknopf" class="schalter" aria-pressed="true">Bildrate anzeigen</button></div>
+      <div id="legende" hidden><span style="--f:#bfe6cc">flach</span><span style="--f:#2973e6">ab 11 %</span><span style="--f:#e6292a">ab 26 %</span><span style="--f:#1a1a21">ab 41 %</span><span style="--f:#9e33bf">ab 77 %</span></div>
+      <details><summary>Bedienung</summary>
+        <p><b>iPhone und iPad:</b> Daumen links auflegen und schieben = lenken, nach oben schieben = im Flachen anschieben. Rechts die Bremse halten. Rechts wischen = umschauen.</p>
+        <p><b>PC:</b> A/D oder Pfeile = lenken, W = anschieben, S oder Leertaste = bremsen, Maus ziehen = umschauen, Esc = Menü. Beim Fliegen: W/A/S/D, E/Q = höher/tiefer, Umschalt = schneller.</p>
+      </details>
+    </div>
+    <footer><span id="version"></span><span id="offline"></span></footer>
+  </div>
+</div>
+<div id="hoch"><div><i></i><p>Bitte dreh dein Gerät ins Querformat</p></div></div>
+<div id="schwarz"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
