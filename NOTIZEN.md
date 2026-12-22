@@ -17,3 +17,8 @@
 - Reihenfolge in der Datei = Vorrang an Kreuzungen. Blau steht oben, damit Kreuzungen auf blauen Pisten flach bleiben.
 - `node tools/piste-verfeinern.mjs <id>` schiebt eine Piste seitlich, bis sie sich natürlich in den Hang legt.
 - `node tools/messen.mjs` misst Gefälle im fertigen Gelände, `node tools/plan-zeichnen.mjs` zeichnet den Plan neu.
+
+## Wünsche für später (von Noah)
+- Gemütliche Waldabschnitte: schmale Piste zwischen hohen, dichten Bäumen. Vorgesehen vor allem auf Klammwald (4) und im unteren Gratweg (2).
+- Ein sehr hoher Berg, zu dem eine einzelne große Pendelbahn führt: frei gespannt über ein Tal, ohne Stützen dazwischen.
+  Vorschlag (noch nicht entschieden): vom Hochkar nach Norden über die Klamm.
