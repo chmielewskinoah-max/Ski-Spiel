@@ -1,0 +1,9 @@
+{
+  "name": "ski-spiel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/server.mjs",
+    "berg": "node tools/berg-erzeugen.mjs"
+  }
+}
