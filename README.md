@@ -7,7 +7,7 @@ Offenes Skigebiet zum freien Erkunden, als Web-App für iPhone, iPad und PC.
 | | iPhone / iPad | PC |
 |---|---|---|
 | Lenken | linker Daumen auflegen und schieben | A / D oder Pfeile |
-| Anschieben (im Flachen) | Daumen nach oben schieben | W |
+| Losfahren, Anschieben im Flachen | Daumen nach oben schieben | W |
 | Bremsen | Taste rechts halten | S oder Leertaste |
 | Umschauen | rechts wischen | Maus ziehen |
 | Fliegen | Daumen + ▲ ▼ | W A S D, E / Q, Umschalt = schneller |

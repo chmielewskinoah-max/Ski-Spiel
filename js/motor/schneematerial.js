@@ -20,7 +20,7 @@ function rauschbild() {
     let lo = 1e9, hi = -1e9; for (const q of a) { lo = Math.min(lo, q); hi = Math.max(hi, q); }
     return a.map((q) => (q - lo) / (hi - lo));
   };
-  const K = [kanal(4, 5, 1), kanal(8, 5, 2), kanal(16, 4, 3), kanal(128, 1, 4)];
+  const K = [kanal(4, 5, 1), kanal(8, 4, 2), kanal(16, 3, 3), kanal(128, 1, 4)];
   for (let k = 0; k < n * n; k++) for (let c = 0; c < 4; c++) d[k * 4 + c] = 255 * K[c][k];
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
@@ -36,7 +36,7 @@ export function schneematerial(L, licht) {
     vertexShader: /* glsl */`
 uniform vec3 uAuge; uniform float uFaktor;
 attribute vec2 aH; attribute vec4 aN;
-varying vec3 vP; varying vec3 vN;
+centroid varying vec3 vP; centroid varying vec3 vN;
 void main() {
   float s = modelMatrix[0][0];
   vec2 xz = position.xz * s + modelMatrix[3].xz;
@@ -52,7 +52,7 @@ void main() {
     fragmentShader: /* glsl */`
 ${DUNST_GLSL}
 uniform sampler2D uLicht, uRausch; uniform vec4 uWelt; uniform float uSteil;
-varying vec3 vP; varying vec3 vN;
+centroid varying vec3 vP; centroid varying vec3 vN;
 vec3 steilfarbe(float g) {
   vec3 c = vec3(0.75, 0.9, 0.8);
   c = mix(c, vec3(0.16, 0.45, 0.9), smoothstep(0.10, 0.13, g));
@@ -71,8 +71,8 @@ void main() {
   vec4 fw = mix(texture2D(uRausch, vec2(vP.x * 0.83 + vP.y * 0.56, (vP.y * 0.83 - vP.x * 0.56) * 0.62) / 67.0), texture2D(uRausch, vec2(vP.z * 0.77 - vP.y * 0.64, (vP.y * 0.77 + vP.z * 0.64) * 0.62) / 71.0 + 0.61), wx);
   vec4 ff = mix(texture2D(uRausch, vec2(vP.x - vP.y * 0.4, vP.y) / 11.3), texture2D(uRausch, vec2(vP.z + vP.y * 0.3, vP.y) / 11.3 + 0.13), wx);
   vec4 fk = texture2D(uRausch, vec2(dot(vP.xz, vec2(0.8, -0.6)), vP.y * 0.8) / 431.0);
-  float grenze = g + (r1.r - 0.5) * 0.5 + (r2.g - 0.5) * 0.45 + (fg.g - 0.5) * 0.5 + (fw.r - 0.5) * 0.5 + (fk.r - 0.5) * 0.4;
-  float fels = smoothstep(0.98, 1.12, grenze + (ff.g - 0.5) * 0.3 * exp(-dist / 500.0));
+  float grenze = g + (r1.r - 0.5) * 0.7 + (r2.g - 0.5) * 0.2 + (fg.g - 0.5) * 0.4 + (fw.r - 0.5) * (0.12 + 0.3 * exp(-dist / 500.0)) + (fk.r - 0.5) * 0.7;
+  float fels = smoothstep(0.94, 1.1, grenze + (ff.g - 0.5) * 0.3 * exp(-dist / 180.0));
   float nah = exp(-dist / 90.0), mittel = exp(-dist / 700.0);
   // feine Unebenheiten im Schnee
   vec2 e = vec2(1.0 / 256.0, 0.0);
@@ -81,7 +81,7 @@ void main() {
   vec2 b = vec2(texture2D(uRausch, q + e.xy * 3.0).g - h0, texture2D(uRausch, q + e.yx * 3.0).g - h0);
   vec2 k1 = texture2D(uRausch, vP.xz / 2.3).ga - 0.5;
   vec3 Ns = normalize(N + vec3(k1.x, 0.0, k1.x * 0.6 + k1.y * 0.25) * 0.16 * exp(-dist / 14.0) + vec3(-b.x, 0.0, -b.y) * 0.55 * nah + vec3(r2.r - 0.5, 0.0, r2.b - 0.5) * 0.16 * mittel);
-  vec3 Nf = normalize(N + (vec3(fw.r, fg.b, fg.r) - 0.5) * 1.1 + (vec3(ff.r, ff.b, ff.g) - 0.5) * 0.9 * exp(-dist / 400.0));
+  vec3 Nf = normalize(N + (mix(vec3(fk.r, fk.g, r1.g), vec3(fw.r, fg.b, fg.r), mittel) - 0.5) * 1.1 + (vec3(ff.r, ff.b, ff.g) - 0.5) * 0.9 * exp(-dist / 400.0));
   vec4 li = texture2D(uLicht, (vP.xz - uWelt.xy) * uWelt.zw);
   vec2 rand = abs((vP.xz - uWelt.xy) * uWelt.zw - 0.5);
   if (max(rand.x, rand.y) > 0.497) li = vec4(1.0);
@@ -98,10 +98,10 @@ void main() {
   vec3 Hh = normalize(S + V);
   c += uSonne * sonne * (smoothstep(0.86, 0.95, korn) * nah * 0.9 * pow(max(dot(Ns, Hh), 0.0), 6.0) + pow(max(dot(Ns, Hh), 0.0), 40.0) * 0.05);
   if (fels > 0.001) {
-    vec3 stein = mix(vec3(0.07, 0.068, 0.072), vec3(0.24, 0.215, 0.19), smoothstep(0.3, 0.68, fg.r * 0.4 + fw.r * 0.3 + fk.g * 0.3));
+    vec3 stein = mix(vec3(0.07, 0.068, 0.072), vec3(0.24, 0.215, 0.19), smoothstep(0.3, 0.68, fg.r * mix(0.15, 0.4, mittel) + fw.r * 0.3 * mittel + fk.g * mix(0.55, 0.3, mittel) + r1.r * 0.3 * (1.0 - mittel)));
     stein *= 0.72 + 0.56 * smoothstep(0.0, 0.16, abs(ff.g - 0.5)) * (0.4 + 0.6 * exp(-dist / 350.0)) + 0.16 * (1.0 - exp(-dist / 350.0));
     // Schnee bleibt auf Absätzen und in Ritzen liegen
-    stein = mix(stein, vec3(0.86, 0.89, 0.93), smoothstep(0.56, 0.66, fw.r * 0.4 + fg.g * 0.3 + ff.r * 0.3 + (N.y - 0.62) * 0.9) * 0.85);
+    stein = mix(stein, vec3(0.86, 0.89, 0.93), smoothstep(0.55, 0.72, fw.r * mix(0.06, 0.34, mittel) + fg.g * mix(0.2, 0.3, mittel) + fg.r * mix(0.44, 0.06, mittel) + mix(0.5, ff.r, exp(-dist / 180.0)) * 0.3 + (N.y - 0.62) * 1.5) * mix(0.6, 0.85, mittel));
     float lf = max(dot(Nf, S), 0.0);
     c = mix(c, stein * (uSonne * lf * sonne * 0.62 + himmelslicht * 0.85), fels);
   }

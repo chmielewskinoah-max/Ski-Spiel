@@ -10,7 +10,7 @@ export class Verfolger {
     if (e.wischt) { this.ruhe = 0; this.dreh -= e.blickX * 0.006; this.neig = klemme(this.neig + e.blickY * 0.004, -0.35, 1.1); } else if ((this.ruhe += dt) > 1.2) { const a = Math.min(1, dt * 2.5); this.dreh = Math.atan2(Math.sin(this.dreh), Math.cos(this.dreh)) * (1 - a); this.neig *= 1 - a; }
     const v = f.tempo;
     // folgt der Fahrtrichtung, im Stand der Blickrichtung
-    const ziel = v > 3 && !f.luft ? Math.atan2(f.vx, f.vz) * 1 : s.richtung;
+    const ziel = v > 2.5 && !f.luft ? Math.atan2(f.vx, f.vz) : this.neu && f.steht ? f.blick : f.steht || f.brems > 0.4 ? this.w : s.richtung;
     let d = ziel - (this.w ?? ziel); d = Math.atan2(Math.sin(d), Math.cos(d));
     this.w = this.neu ? ziel : this.w + d * Math.min(1, dt * 3.6);
     const [a, b] = this.g.steigung(s.x, s.z, 8), w = this.w + this.dreh;

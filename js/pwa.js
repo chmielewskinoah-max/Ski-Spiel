@@ -10,6 +10,7 @@ export function pwa({ darfNeuLaden, status }) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
     navigator.serviceWorker.ready.then(() => status('offline spielbar'));
     const pruefe = () => reg.update().catch(() => {});
+    pruefe();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pruefe(); });
     addEventListener('online', pruefe); setInterval(pruefe, 10 * 60e3);
   }).catch(() => status(''));

@@ -43,12 +43,12 @@ export class Naturhoehe {
   kulisse(x, z) {
     const d = Math.max(WELT.x0 + 60 - x, x - WELT.x1 + 60, WELT.z0 + 60 - z, z - WELT.z1 + 60);
     let h = this.kulisseRoh(x, z);
-    // schroffe Kleinformen: scharfe Rippen und Zacken in der Kulisse
+    // wenige große Felspfeiler in der Kulisse, keine kleinen Einschnitte
     const e = Math.max(-1536 - z, z - 1536, Math.abs(x) - 1536) - 60;
     if (e > 0) {
       const s = Math.hypot(this.kulisseRoh(x + 14, z) - this.kulisseRoh(x - 14, z), this.kulisseRoh(x, z + 14) - this.kulisseRoh(x, z - 14)) / 28;
       const a = sanft(0.45, 0.95, s) * sanft(0, 240, e);
-      if (a > 0) h += a * ((0.3 - Math.abs(rauschen(x / 120 + 3, z / 105 - 6))) * 46 + (0.3 - Math.abs(rauschen(x / 47 - 9, z / 52 + 1))) * 20);
+      if (a > 0) h += a * (0.3 - Math.abs(rauschen(x / 310 + 3, z / 270 - 6))) * 48;
     }
     // ganz außen schließen ferne Berge auch die Täler
     return d > 0 ? mische(h, 2050 + 900 * Math.abs(fbm(x / 1900 + 5, z / 1900 - 3, 4)), sanft(0, 1500, d)) : h;

@@ -197,17 +197,17 @@ for (let j = 0, k = 0; j < g.n; j++) for (let i = 0; i < g.n; i++, k++) {
   const falte = (q, o) => { const v = Math.abs(rauschen(vx / q + o, vz / q - o)); return 0.42 - Math.sqrt(v * v + 0.004); };
   const wild = 0.45 + 0.55 * sanft(-0.35, 0.35, fbm(x / 900 + 7, z / 900 + 3, 2));
   const kern = Math.exp(-(((x - 100) / 90) ** 2) - ((z + 450) / 90) ** 2);
-  g.d[k] += (fbm(vx / 520 + 5, vz / 520 - 3, 3) * 46 + (falte(430, 3.3) * 74 * wild + falte(210, 9.1) * 42 * wild) * (SCHROFF[j * 2 * n8 + i * 2] * 2 - 1) + fbm(x / 120 - 7, z / 120 + 2, 3) * 11)
+  g.d[k] += (fbm(vx / 520 + 5, vz / 520 - 3, 3) * 46 + (falte(820, 3.3) * 105 * wild + falte(430, 9.1) * 34 * wild) * (SCHROFF[j * 2 * n8 + i * 2] * 2 - 1) + fbm(x / 190 - 7, z / 190 + 2, 2) * 8)
     * (0.04 + 0.96 * hoch) * (1 - 0.95 * b) * (1 - 0.8 * kern);
 }
-erosion(g, 30, 0.02, 0.4, 1.15, 100, 0.12);
+erosion(g, 22, 0.02, 0.35, 1.15, 100, 0.42);
 log('Erosion grob');
 g = g.aufloesen(8);
 for (let j = 0, k = 0; j < g.n; j++) for (let i = 0; i < g.n; i++, k++) {
   const x = WELT.x0 + i * 8, z = WELT.z0 + j * 8;
-  g.d[k] += (fbm(x / 90 + 1, z / 90 + 6, 3) * 6 + (0.3 - Math.abs(rauschen(x / 150 + 8, z / 125 - 2))) * 13) * (1 - 0.95 * talboden[k]) * sanft(1410, 1600, g.d[k]);
+  g.d[k] += fbm(x / 170 + 1, z / 170 + 6, 2) * 5 * (1 - 0.95 * talboden[k]) * sanft(1410, 1600, g.d[k]);
 }
-erosion(g, 8, 0.01, 0.4, 1.1, 60, 0.12);
+erosion(g, 4, 0.006, 0.4, 1.1, 60, 0.4);
 log('Erosion fein');
 
 // ---------------------------------------------------------------- Felshörner und Felsbänder
@@ -231,11 +231,11 @@ const PL = PISTEN.flatMap((p) => kurve(p.pts, 16).map((q) => [q[0], q[1], q[2] /
     let a = sanft(0.54, 0.85, s + 0.3 * fbm(x / 170 + 9, z / 170, 2)) * sanft(-0.12, 0.2, fbm(x / 420 - 3, z / 420 + 8, 2) + 0.2);
     if (a > 0 && Math.abs(x) < 1300 && z > -1100 && z < 1100) { let d = 1e9; for (const q of PL) d = Math.min(d, Math.hypot(q[0] - x, q[1] - z) - q[2]); a *= sanft(30, 75, d); }
     if (a > 0) {
-      const B = 46 + 14 * rauschen(x / 500, z / 500), y = (h[k] + 26 * fbm(x / 140, z / 140 + 4, 3)) / B, q = y - Math.floor(y);
+      const B = 74 + 22 * rauschen(x / 500, z / 500), y = (h[k] + 26 * fbm(x / 260, z / 260 + 4, 2)) / B, q = y - Math.floor(y);
       const stufe = q < 0.45 ? q * 0.5 : q < 0.75 ? 0.225 + (q - 0.45) * 2.05 : 0.84 + (q - 0.75) * 0.64;
-      h[k] += (stufe - q) * B * 0.8 * a;
+      h[k] += (stufe - q) * B * 0.3 * a;
       // Rinnen und Pfeiler
-      h[k] += (0.35 - Math.abs(rauschen(x / 46 + 2, z / 46 - 6))) * 17 * a;
+      h[k] += (0.35 - Math.abs(rauschen(x / 135 + 2, z / 135 - 6))) * 26 * a;
     }
   }
 }
@@ -243,14 +243,14 @@ const PL = PISTEN.flatMap((p) => kurve(p.pts, 16).map((q) => [q[0], q[1], q[2] /
 // ---------------------------------------------------------------- 4. Schneedecke
 {
   const n = g.n, h = g.d;
-  const w1 = weich(h, n, 1), w3 = weich(h, n, 5);
+  const w1 = weich(h, n, 1), w3 = weich(h, n, 6);
   for (let k = 0; k < n * n; k++) {
     const i = k % n; if (!i || i === n - 1 || k < n || k >= n * n - n) continue;
     const s = Math.hypot(w1[k + 1] - w1[k - 1], w1[k + n] - w1[k - n]) / 16;
-    const steil = sanft(0.5, 0.85, s);
+    const steil = sanft(0.62, 1.0, s);
     // Schnee füllt Rinnen stärker, als er Kanten abträgt
     const ziel = w1[k] * steil + w3[k] * (1 - steil);
-    h[k] = ziel + (h[k] - ziel) * (h[k] > ziel ? Math.max(steil * 0.9, 0.5) : 0.1 + steil * (Math.abs(WELT.x0 + i * Z) < 1500 ? 0.12 : 0.75));
+    h[k] = ziel + (h[k] - ziel) * (h[k] > ziel ? Math.max(steil * 0.9, 0.5) : 0.1 + steil * 0.12);
   }
 }
 

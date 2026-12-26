@@ -12,13 +12,18 @@ import { Figur } from './spiel/figur.js';
 import { menue, $ } from './ui/menue.js';
 import { FLUEGE } from './data/orte.js';
 import { pwa } from './pwa.js';
+import { vollbild, bildinfo } from './viewport.js';
+import { Spuren } from './spiel/spuren.js';
 
+vollbild();
+const zeigeInfo = () => { document.getElementById('bildinfo').textContent = bildinfo(); };
+addEventListener('resize', zeigeInfo); setTimeout(zeigeInfo, 1500);
 const GRAD = Math.PI / 180, winkel = (g) => Math.PI - g * GRAD;       // Himmelsrichtung → Blickwinkel
 for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(t, (e) => e.preventDefault());
 
 let modus = 'flug', spielt = false, offen = true, start = null, app = null;
 const m = menue({
-  ski(o) { start = o; blende(() => { modus = 'ski'; app.fahrer.setze(o.x, o.z, winkel(o.blick)); app.verfolger.neu = true; losgehts(); }); },
+  ski(o) { start = o; blende(() => { modus = 'ski'; app.fahrer.starte(o.x, o.z, winkel(o.blick)); app.spuren.unterbrich(); app.verfolger.neu = true; losgehts(); m.meldung(matchMedia('(pointer: coarse)').matches ? 'Losfahren: links Daumen auflegen und nach oben schieben' : 'Losfahren: W oder Pfeil nach oben'); }); },
   flug(o) { blende(() => { modus = 'flug'; flugZu(o); losgehts(); }); },
   weiter() { losgehts(); },
   pause() { offen = true; app.st.aktiv = false; app.st.loslassen(); m.offen(true, spielt); update.menueOffen(); },
@@ -38,11 +43,11 @@ async function starte() {
   const kamera = new THREE.PerspectiveCamera(60, 1, 0.3, 14000), szene = new THREE.Scene();
   const renderer = new THREE.WebGLRenderer({ canvas: $('bild'), antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.66;
-  const L = sonnenrichtung(), material = schneematerial(L, lichtkarte(g.natur, L)); m.laden(0.7);
+  const L = sonnenrichtung(), licht = lichtkarte(g.natur, L), material = schneematerial(L, licht); m.laden(0.7);
   himmel(szene, L);
   const sonne = new THREE.DirectionalLight(FARBEN.sonne, 1.1); sonne.position.copy(L); szene.add(sonne, new THREE.HemisphereLight(0x9dbcf0, 0xdfe6f2, 1.5));
-  const netz = new Netz(szene, material, g), fahrer = new Skifahrer(g), figur = new Figur(szene, L, g);
-  app = { g, kamera, szene, renderer, material, netz, fahrer, figur, verfolger: new Verfolger(kamera, g), flug: new Flug(kamera, g),
+  const netz = new Netz(szene, material, g), fahrer = new Skifahrer(g), figur = new Figur(szene, L, g), spuren = new Spuren(szene, g, L, licht, material.uniforms.uWelt.value);
+  app = { g, kamera, szene, renderer, material, netz, fahrer, figur, spuren, verfolger: new Verfolger(kamera, g), flug: new Flug(kamera, g),
     st: new Steuerung($('flaeche'), { joy: $('joy'), brems: $('brems'), rauf: $('rauf'), runter: $('runter') }) };
 
   // Auflösung: startet hoch und passt sich an, damit es flüssig bleibt
@@ -60,14 +65,14 @@ async function starte() {
     const e = app.st.lies();
     if (!offen && !blendet) {
       if (modus === 'ski') {
-        fahrer.bewege(dt, e);
-        if (fahrer.draussen) blende(() => { const [x, z] = fahrer.sicher; fahrer.setze(x, z, 0); fahrer.richtung = fahrer.alt.richtung = Math.atan2(-x, -z); app.verfolger.neu = true; m.meldung('Hier endet das Skigebiet – zurück auf den Berg'); });
+        fahrer.bewege(dt, e); if (!fahrer.draussen) spuren.aktualisiere(fahrer);
+        if (fahrer.draussen) blende(() => { const [x, z] = fahrer.sicher; fahrer.starte(x, z, Math.atan2(-x, -z)); spuren.unterbrich(); app.verfolger.neu = true; m.meldung('Hier endet das Skigebiet – zurück auf den Berg'); });
       } else app.flug.aktualisiere(dt, e);
     } else if (offen && !spielt) { app.flug.w -= dt * 0.006; app.flug.aktualisiere(dt, { x: 0, y: 0, hoch: 0, blickX: 0, blickY: 0 }); }
     if (window.__foto) { window.__foto(app); } else if (modus === 'ski' && spielt) app.verfolger.aktualisiere(offen ? 0.0001 : dt, fahrer, e);
     else if (spielt) app.flug.aktualisiere(0.0001, { x: 0, y: 0, hoch: 0, blickX: 0, blickY: 0 });
     figur.sichtbar = modus === 'ski' && spielt;
-    if (modus === 'ski') figur.stelle(fahrer, g);
+    if (modus === 'ski') figur.stelle(fahrer, g, dt);
     // auf breiten Bildschirmen etwas mehr Weitblick
     const fov = modus === 'ski' && spielt ? app.verfolger.fov : 58, f = window.__foto ? window.__foto.fov || 58 : fov;
     if (Math.abs(kamera.fov - f) > 0.05) { kamera.fov = f; kamera.updateProjectionMatrix(); }

@@ -31,3 +31,10 @@
 - Auflösung und Feinheit passen sich an, wenn es unter 52 Bilder/s fällt.
 - Updates: Der Service Worker lädt erst das ganze neue Paket mit Prüfsummen und schaltet dann um. Im Menü lädt die Seite sofort neu, beim Fahren erst beim nächsten Menü.
 - Das Gelände wurde nach dem Pistenplan schroffer. In Schritt 4 müssen alle Pisten neu verfeinert und gemessen werden.
+
+## Version 0.2.0 (Rückmeldung vom iPhone: 60 Bilder/s, Grundform gefällt)
+- **Balken unten**: iOS-Fehler WebKit 301108. Die Seite (html) muss im normalen Fluss liegen und genau bildschirmhoch sein, dann vergrößert iOS das Fenster selbst (`js/viewport.js`). Im Menü steht in der App „Bild B × H“, bei einer Lücke „(unten fehlen …)“. Am echten Gerät noch zu bestätigen.
+- **Berge ruhiger**: weniger und größere Formen, kaum kleine Rinnen, mehr zusammenhängende Schnee- und Felsflächen. Nicht wieder kleinteiliger machen.
+- **Skispuren** (`js/spiel/spuren.js`): Bandbreite = wie quer der Ski zur Fahrt steht. Rund 1,5 km bleiben liegen.
+- **Rutschen**: Kanten greifen nur begrenzt, je steiler desto weniger (`griff` in `js/spiel/skifahrer.js`).
+- **Haltung**: Körper lotrecht statt senkrecht zum Hang, Ski kanten in den Berg, Knie beugen sich passend. Im Stand und beim Anhalten stellen sich die Ski quer; los geht es erst mit einer Eingabe.
